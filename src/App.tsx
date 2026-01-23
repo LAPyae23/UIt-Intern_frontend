@@ -7,7 +7,7 @@ import { RoleProvider } from "./contexts/RoleContext";
 import ProtectedRoute from "./components/ProtectedRoute"; // Import this
 
 // Pages
-import Login from "./pages/login"; // Import this
+import Login from "./pages/Login"; // Import this
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
