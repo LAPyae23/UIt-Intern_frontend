@@ -1,0 +1,177 @@
+import { useLocation, Link, useNavigate } from 'react-router-dom'; // useNavigate ထည့်ပါ
+import {
+  LayoutDashboard,
+  Search,
+  FileText,
+  Users,
+  User,
+  Building2,
+  PlusCircle,
+  Kanban,
+  Bell,
+  Settings,
+  GraduationCap,
+  Shield,
+  ChevronDown,
+  LogOut,
+} from 'lucide-react';
+import { useRole } from '@/contexts/RoleContext';
+import { UserRole } from '@/types';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
+
+const studentNavItems = [
+  { title: 'Dashboard', url: '/student', icon: LayoutDashboard },
+  { title: 'Browse Internships', url: '/student/browse', icon: Search },
+  { title: 'My Applications', url: '/student/applications', icon: FileText },
+  { title: 'Senior Experiences', url: '/student/experiences', icon: GraduationCap },
+  { title: 'Profile', url: '/student/profile', icon: User },
+];
+
+const companyNavItems = [
+  { title: 'Dashboard', url: '/company', icon: LayoutDashboard },
+  { title: 'Post Internship', url: '/company/post', icon: PlusCircle },
+  { title: 'Manage Applications', url: '/company/applications', icon: Kanban },
+  { title: 'Notifications', url: '/company/notifications', icon: Bell },
+];
+
+const adminNavItems = [
+  { title: 'Overview', url: '/admin', icon: LayoutDashboard },
+  { title: 'Manage Students', url: '/admin/students', icon: Users },
+  { title: 'Manage Companies', url: '/admin/companies', icon: Building2 },
+  { title: 'System Rules', url: '/admin/settings', icon: Settings },
+];
+
+const roleConfig: Record<UserRole, { items: typeof studentNavItems; label: string; icon: typeof GraduationCap }> = {
+  student: { items: studentNavItems, label: 'Student Portal', icon: GraduationCap },
+  company: { items: companyNavItems, label: 'Company Portal', icon: Building2 },
+  admin: { items: adminNavItems, label: 'Admin Panel', icon: Shield },
+};
+
+export function AppSidebar() {
+  const location = useLocation();
+  const navigate = useNavigate(); // Navigation အတွက်
+  const { currentRole, currentUser, logout } = useRole(); // logout function ခေါ်သုံးပါ
+  
+  // Login မဝင်ထားရင် ဘာမှမပြပါ (Safe guard)
+  if (!currentRole || !currentUser) return null;
+
+  const { items, label, icon: RoleIcon } = roleConfig[currentRole];
+
+  const isActive = (url: string) => {
+    if (url === `/${currentRole}`) {
+      return location.pathname === url;
+    }
+    return location.pathname.startsWith(url);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  return (
+    <Sidebar className="border-r-0">
+      <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sidebar-primary">
+            <RoleIcon className="h-5 w-5 text-sidebar-primary-foreground" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold text-sidebar-foreground">{label}</span>
+            <span className="text-xs text-sidebar-muted">Internship Portal</span>
+          </div>
+        </div>
+      </SidebarHeader>
+
+      <SidebarContent className="px-2 py-4">
+        <SidebarGroup>
+          <SidebarGroupLabel className="px-3 text-xs font-medium uppercase tracking-wider text-sidebar-muted">
+            Navigation
+          </SidebarGroupLabel>
+          <SidebarGroupContent className="mt-2">
+            <SidebarMenu>
+              {items.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    className={cn(
+                      'w-full justify-start gap-3 rounded-lg px-3 py-2.5 text-sidebar-foreground transition-colors',
+                      isActive(item.url)
+                        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                        : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                    )}
+                  >
+                    <Link to={item.url}>
+                      <item.icon className="h-4 w-4" />
+                      <span className="font-medium">{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        
+        {/* Switch Role (Demo) section ကို ဖယ်လိုက်ပါပြီ */}
+        
+      </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border p-4">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-sidebar-accent">
+              <Avatar className="h-9 w-9">
+                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+                <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground text-xs">
+                  {currentUser.name.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-1 flex-col">
+                <span className="text-sm font-medium text-sidebar-foreground">{currentUser.name}</span>
+                <span className="text-xs text-sidebar-muted">{currentUser.email}</span>
+              </div>
+              <ChevronDown className="h-4 w-4 text-sidebar-muted" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem>
+              <User className="mr-2 h-4 w-4" />
+              Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
+            </DropdownMenuItem>
+            {/* Sign Out ကို ပြင်ဆင်ထားသည် */}
+            <DropdownMenuItem 
+              className="text-destructive cursor-pointer" 
+              onClick={handleLogout}
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
