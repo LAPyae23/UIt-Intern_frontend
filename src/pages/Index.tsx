@@ -4,12 +4,18 @@ import { useRole } from '@/contexts/RoleContext';
 
 const Index = () => {
   const navigate = useNavigate();
-  const { currentRole } = useRole();
+  // Destructure isAuthenticated from the context
+  const { currentRole, isAuthenticated } = useRole();
 
   useEffect(() => {
-    // Redirect to the appropriate dashboard based on role
-    navigate(`/${currentRole}`);
-  }, [currentRole, navigate]);
+    if (isAuthenticated && currentRole) {
+      // If logged in, go to their role-specific dashboard
+      navigate(`/${currentRole}`);
+    } else {
+      // If NOT logged in (or role is null), go to login
+      navigate('/login');
+    }
+  }, [currentRole, isAuthenticated, navigate]);
 
   return null;
 };

@@ -1,63 +1,83 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { UserRole, User } from '@/types';
+
+const AUTH_STORAGE_KEY = 'uit_intern_auth';
+
+export interface AuthUserData {
+  id: string;
+  email: string;
+  name?: string;
+  accessToken?: string;
+  refreshToken?: string;
+}
+
+interface StoredAuth {
+  role: UserRole;
+  user: User;
+  accessToken?: string;
+  refreshToken?: string;
+}
 
 interface RoleContextType {
   currentRole: UserRole | null;
   currentUser: User | null;
   isAuthenticated: boolean;
-  login: (role: UserRole, password: string) => boolean;
+  accessToken: string | null;
+  login: (role: UserRole, userData?: AuthUserData) => boolean;
   logout: () => void;
 }
 
-const mockUsers: Record<UserRole, User> = {
-  student: {
-    id: '1',
-    name: 'Alex Johnson',
-    email: 'alex.johnson@university.edu',
-    role: 'student',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex',
-  },
-  company: {
-    id: '2',
-    name: 'TechCorp Inc.',
-    email: 'hr@techcorp.com',
-    role: 'company',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=TechCorp',
-  },
-  admin: {
-    id: '3',
-    name: 'System Admin',
-    email: 'admin@internship.edu',
-    role: 'admin',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Admin',
-  },
-};
-
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
+function loadStoredAuth(): StoredAuth | null {
+  try {
+    const raw = sessionStorage.getItem(AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as StoredAuth;
+  } catch {
+    return null;
+  }
+}
+
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const [currentRole, setCurrentRole] = useState<UserRole | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [stored, setStored] = useState<StoredAuth | null>(() => loadStoredAuth());
+  const currentRole = stored?.role ?? null;
+  const currentUser = stored?.user ?? null;
+  const isAuthenticated = !!stored;
+  const accessToken = stored?.accessToken ?? null;
 
-  const currentUser = currentRole ? mockUsers[currentRole] : null;
-
-  const login = (role: UserRole, password: string) => {
-    // Password check (Default: 123456)
-    if (password === "123456") {
-      setCurrentRole(role);
-      setIsAuthenticated(true);
-      return true;
+  useEffect(() => {
+    if (stored) {
+      sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(stored));
+    } else {
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
     }
-    return false;
+  }, [stored]);
+
+  const login = (role: UserRole, userData?: AuthUserData): boolean => {
+    const user: User = userData
+      ? {
+          id: userData.id,
+          name: userData.name ?? userData.email,
+          email: userData.email,
+          role,
+        }
+      : { id: '', name: '', email: '', role };
+    setStored({
+      role,
+      user,
+      accessToken: userData?.accessToken,
+      refreshToken: userData?.refreshToken,
+    });
+    return true;
   };
 
   const logout = () => {
-    setCurrentRole(null);
-    setIsAuthenticated(false);
+    setStored(null);
   };
 
   return (
-    <RoleContext.Provider value={{ currentRole, currentUser, isAuthenticated, login, logout }}>
+    <RoleContext.Provider value={{ currentRole, currentUser, isAuthenticated, accessToken, login, logout }}>
       {children}
     </RoleContext.Provider>
   );

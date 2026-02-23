@@ -1,4 +1,4 @@
-import { Student, Company, Internship, Application, SeniorExperience, SystemSettings } from '@/types';
+import { Student, Company, Internship, Application, SeniorExperience, SystemSettings, InterviewScheduleItem } from '@/types';
 
 export const mockStudents: Student[] = [
   {
@@ -76,6 +76,7 @@ export const mockInternships: Internship[] = [
     id: '1',
     title: 'Frontend Developer Intern',
     companyId: '1',
+    type: 'GLOBAL',
     companyName: 'TechCorp Inc.',
     description: 'Join our frontend team to build amazing user experiences using React and TypeScript.',
     location: 'San Francisco, CA',
@@ -92,6 +93,7 @@ export const mockInternships: Internship[] = [
     id: '2',
     title: 'Data Science Intern',
     companyId: '2',
+    type: 'LOCAL',
     companyName: 'DataFlow Systems',
     description: 'Work on cutting-edge ML projects with our data science team.',
     location: 'Austin, TX',
@@ -108,6 +110,7 @@ export const mockInternships: Internship[] = [
     id: '3',
     title: 'Cloud Engineering Intern',
     companyId: '3',
+    type: 'GLOBAL',
     companyName: 'CloudNine Solutions',
     description: 'Learn and contribute to cloud infrastructure projects.',
     location: 'Remote',
@@ -125,6 +128,7 @@ export const mockInternships: Internship[] = [
     title: 'Backend Developer Intern',
     companyId: '1',
     companyName: 'TechCorp Inc.',
+    type: 'LOCAL',
     description: 'Build scalable APIs and microservices with our backend team.',
     location: 'San Francisco, CA',
     requirements: ['Node.js', 'PostgreSQL', 'REST APIs', 'Git'],
@@ -140,6 +144,7 @@ export const mockInternships: Internship[] = [
     id: '5',
     title: 'UX Design Intern',
     companyId: '2',
+    type: 'GLOBAL',
     companyName: 'DataFlow Systems',
     description: 'Design intuitive interfaces for data visualization tools.',
     location: 'Austin, TX',
@@ -211,6 +216,48 @@ export const mockApplications: Application[] = [
     status: 'applied',
     kanbanColumn: 'new',
     appliedAt: '2024-02-16',
+  },
+];
+
+export const mockInterviewSchedules: InterviewScheduleItem[] = [
+  {
+    id: 's1',
+    applicationId: '1',
+    studentId: '1',
+    companyName: 'TechCorp Inc.',
+    positionTitle: 'Frontend Developer Intern',
+    date: '2024-02-25',
+    time: '10:00 AM',
+    format: 'video',
+    locationOrLink: 'https://meet.techcorp.com/interview-abc',
+    status: 'scheduled',
+    notes: 'Bring your portfolio and be ready to discuss React projects.',
+  },
+  {
+    id: 's2',
+    applicationId: '2',
+    studentId: '1',
+    companyName: 'DataFlow Systems',
+    positionTitle: 'Data Science Intern',
+    date: '2024-03-05',
+    time: '2:30 PM',
+    format: 'in-person',
+    locationOrLink: '456 Data Avenue, Austin, TX – Building B, Room 302',
+    status: 'scheduled',
+    notes: 'Technical round; may include a short coding exercise.',
+  },
+  {
+    id: 's3',
+    applicationId: '1',
+    studentId: '1',
+    companyName: 'TechCorp Inc.',
+    positionTitle: 'Frontend Developer Intern – Follow-up',
+    date: '2024-02-20',
+    time: '11:00 AM',
+    format: 'video',
+    locationOrLink: 'https://meet.techcorp.com/followup-xyz',
+    status: 'completed',
+    notes: 'First round completed.',
   },
 ];
 

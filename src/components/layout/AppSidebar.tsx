@@ -1,8 +1,7 @@
-import { useLocation, Link, useNavigate } from 'react-router-dom'; // useNavigate ထည့်ပါ
+import { useLocation, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
-  Search,
-  FileText,
   Users,
   User,
   Building2,
@@ -14,6 +13,9 @@ import {
   Shield,
   ChevronDown,
   LogOut,
+  MessageCircle,
+  FileEdit,
+  ClipboardCheck,
 } from 'lucide-react';
 import { useRole } from '@/contexts/RoleContext';
 import { UserRole } from '@/types';
@@ -39,42 +41,45 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
 const studentNavItems = [
-  { title: 'Dashboard', url: '/student', icon: LayoutDashboard },
-  { title: 'Browse Internships', url: '/student/browse', icon: Search },
-  { title: 'My Applications', url: '/student/applications', icon: FileText },
-  { title: 'Senior Experiences', url: '/student/experiences', icon: GraduationCap },
-  { title: 'Profile', url: '/student/profile', icon: User },
+  { titleKey: 'nav.dashboard', url: '/student', icon: LayoutDashboard },
+  { titleKey: 'nav.interviewResults', url: '/student/interview-results', icon: ClipboardCheck },
+  { titleKey: 'nav.seniorExperiences', url: '/student/experiences', icon: GraduationCap },
+  { titleKey: 'nav.interviewPrep', url: '/student/interview-prep', icon: MessageCircle },
+  { titleKey: 'nav.profile', url: '/student/profile', icon: User },
+  { titleKey: 'nav.resumeBuilder', url: '/student/resume', icon: FileEdit },
 ];
 
 const companyNavItems = [
-  { title: 'Dashboard', url: '/company', icon: LayoutDashboard },
-  { title: 'Post Internship', url: '/company/post', icon: PlusCircle },
-  { title: 'Manage Applications', url: '/company/applications', icon: Kanban },
-  { title: 'Notifications', url: '/company/notifications', icon: Bell },
+  { titleKey: 'nav.dashboard', url: '/company', icon: LayoutDashboard },
+  { titleKey: 'nav.postInternship', url: '/company/post', icon: PlusCircle },
+  { titleKey: 'nav.manageApplications', url: '/company/applications', icon: Kanban },
+  { titleKey: 'nav.notifications', url: '/company/notifications', icon: Bell },
 ];
 
 const adminNavItems = [
-  { title: 'Overview', url: '/admin', icon: LayoutDashboard },
-  { title: 'Manage Students', url: '/admin/students', icon: Users },
-  { title: 'Manage Companies', url: '/admin/companies', icon: Building2 },
-  { title: 'System Rules', url: '/admin/settings', icon: Settings },
+  { titleKey: 'nav.overview', url: '/admin', icon: LayoutDashboard },
+  { titleKey: 'nav.manageStudents', url: '/admin/students', icon: Users },
+  { titleKey: 'nav.manageCompanies', url: '/admin/companies', icon: Building2 },
+  { titleKey: 'nav.systemRules', url: '/admin/settings', icon: Settings },
 ];
 
-const roleConfig: Record<UserRole, { items: typeof studentNavItems; label: string; icon: typeof GraduationCap }> = {
-  student: { items: studentNavItems, label: 'Student Portal', icon: GraduationCap },
-  company: { items: companyNavItems, label: 'Company Portal', icon: Building2 },
-  admin: { items: adminNavItems, label: 'Admin Panel', icon: Shield },
+const roleLabelKeys: Record<UserRole, string> = {
+  student: 'nav.studentPortal',
+  company: 'nav.companyPortal',
+  admin: 'nav.adminPanel',
 };
 
 export function AppSidebar() {
   const location = useLocation();
-  const navigate = useNavigate(); // Navigation အတွက်
-  const { currentRole, currentUser, logout } = useRole(); // logout function ခေါ်သုံးပါ
-  
-  // Login မဝင်ထားရင် ဘာမှမပြပါ (Safe guard)
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { currentRole, currentUser, logout } = useRole();
+
   if (!currentRole || !currentUser) return null;
 
-  const { items, label, icon: RoleIcon } = roleConfig[currentRole];
+  const items = currentRole === 'student' ? studentNavItems : currentRole === 'company' ? companyNavItems : adminNavItems;
+  const label = t(roleLabelKeys[currentRole]);
+  const RoleIcon = currentRole === 'student' ? GraduationCap : currentRole === 'company' ? Building2 : Shield;
 
   const isActive = (url: string) => {
     if (url === `/${currentRole}`) {
@@ -92,12 +97,16 @@ export function AppSidebar() {
     <Sidebar className="border-r-0">
       <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sidebar-primary">
-            <RoleIcon className="h-5 w-5 text-sidebar-primary-foreground" />
-          </div>
-          <div className="flex flex-col">
+          {currentRole === 'student' ? (
+            <img src="/uit-logo.png" alt="UiT" className="h-10 w-10 object-contain flex-shrink-0" />
+          ) : (
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sidebar-primary">
+              <RoleIcon className="h-5 w-5 text-sidebar-primary-foreground" />
+            </div>
+          )}
+          <div className="flex flex-col min-w-0">
             <span className="text-sm font-semibold text-sidebar-foreground">{label}</span>
-            <span className="text-xs text-sidebar-muted">Internship Portal</span>
+            <span className="text-xs text-sidebar-muted">UIt-Internship</span>
           </div>
         </div>
       </SidebarHeader>
@@ -105,12 +114,12 @@ export function AppSidebar() {
       <SidebarContent className="px-2 py-4">
         <SidebarGroup>
           <SidebarGroupLabel className="px-3 text-xs font-medium uppercase tracking-wider text-sidebar-muted">
-            Navigation
+            {t('common.navigation')}
           </SidebarGroupLabel>
           <SidebarGroupContent className="mt-2">
             <SidebarMenu>
               {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.titleKey}>
                   <SidebarMenuButton
                     asChild
                     className={cn(
@@ -122,7 +131,7 @@ export function AppSidebar() {
                   >
                     <Link to={item.url}>
                       <item.icon className="h-4 w-4" />
-                      <span className="font-medium">{item.title}</span>
+                      <span className="font-medium">{t(item.titleKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -155,19 +164,18 @@ export function AppSidebar() {
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuItem>
               <User className="mr-2 h-4 w-4" />
-              Profile
+              {t('common.profile')}
             </DropdownMenuItem>
             <DropdownMenuItem>
               <Settings className="mr-2 h-4 w-4" />
-              Settings
+              {t('common.settings')}
             </DropdownMenuItem>
-            {/* Sign Out ကို ပြင်ဆင်ထားသည် */}
             <DropdownMenuItem 
               className="text-destructive cursor-pointer" 
               onClick={handleLogout}
             >
               <LogOut className="mr-2 h-4 w-4" />
-              Sign out
+              {t('common.signOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

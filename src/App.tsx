@@ -3,20 +3,23 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
 import { RoleProvider } from "./contexts/RoleContext";
 import ProtectedRoute from "./components/ProtectedRoute"; // Import this
 
 // Pages
-import Login from "./pages/Login"; // Import this
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
 // Student Pages
-import StudentDashboard from "./pages/student/StudentDashboard";
 import BrowseInternships from "./pages/student/BrowseInternships";
-import MyApplications from "./pages/student/MyApplications";
 import SeniorExperiences from "./pages/student/SeniorExperiences";
 import StudentProfile from "./pages/student/StudentProfile";
+import ResumeBuilder from "./pages/student/ResumeBuilder";
+import InterviewPrep from "./pages/student/InterviewPrep";
+import InterviewResults from "./pages/student/InterviewResults";
 
 // Company Pages
 import CompanyDashboard from "./pages/company/CompanyDashboard";
@@ -36,17 +39,19 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
       <Route path="/" element={<Index />} />
       
       {/* Student Routes - Protected */}
       <Route path="/student/*" element={
         <ProtectedRoute allowedRole="student">
           <Routes>
-            <Route path="/" element={<StudentDashboard />} />
-            <Route path="browse" element={<BrowseInternships />} />
-            <Route path="applications" element={<MyApplications />} />
+            <Route path="/" element={<BrowseInternships />} />
             <Route path="experiences" element={<SeniorExperiences />} />
+            <Route path="interview-prep" element={<InterviewPrep />} />
+            <Route path="interview-results" element={<InterviewResults />} />
             <Route path="profile" element={<StudentProfile />} />
+            <Route path="resume" element={<ResumeBuilder />} />
           </Routes>
         </ProtectedRoute>
       } />
@@ -82,15 +87,17 @@ function AppRoutes() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <RoleProvider>
-          <AppRoutes />
-        </RoleProvider>
-      </BrowserRouter>
-    </TooltipProvider>
+    <ThemeProvider attribute="class" defaultTheme="light" storageKey="uit-intern-theme" enableSystem={false}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <RoleProvider>
+            <AppRoutes />
+          </RoleProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
