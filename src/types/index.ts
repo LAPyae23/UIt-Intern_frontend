@@ -21,6 +21,30 @@ export interface Student {
   resumeUrl?: string;
 }
 
+export type ProfileStatus = 'approved' | 'rejected' | 'pending';
+
+export interface StudentProfile {
+  id?: number;
+  userId: string;
+  name: string;
+  email?: string;
+  major: string;
+  year: string;
+  gpa: string;
+  about?: string;
+  skills?: string[];
+  skillsString?: string;
+  cvUrl?: string;
+  imageUrl?: string;
+  phone?: string;
+  studentCode?: string;
+  feCerificateUrl?: string;
+  japaneseCerificateUrl?: string;
+  isVerified?: boolean;
+  status?: ProfileStatus;
+  createdAt?: string;
+}
+
 export interface Company {
   id: string;
   name: string;
@@ -31,7 +55,6 @@ export interface Company {
   verified: boolean;
   description?: string;
 }
-
 export interface Internship {
   id: string;
   title: string;
@@ -40,10 +63,12 @@ export interface Internship {
   companyLogo?: string;
   description: string;
   location: string;
-  requirements: string[];
+  requirements: string[];     // Maps to requiredSkills
+  requiredMajors?: string[];  // NEW: Maps to requiredMajors
   employmentType: 'full-time' | 'part-time' | 'remote' | 'hybrid';
   slots: number;
   slotsAvailable: number;
+  duration?: string;
   startDate: string;
   endDate: string;
   published: boolean;
@@ -68,11 +93,44 @@ export interface Application {
   interviewDate?: string;
 }
 
+export interface InterviewScheduleItem {
+  id: string;
+  applicationId: string;
+  studentId: string;
+  companyName: string;
+  positionTitle: string;
+  date: string;
+  time: string;
+  format: 'video' | 'in-person';
+  locationOrLink: string;
+  status: 'scheduled' | 'completed' | 'cancelled';
+  notes?: string;
+}
+
+/** Matches PostgreSQL interview_results table / backend InterviewResult. */
+export interface InterviewResult {
+  id: string;
+  interviewId?: string | null;
+  applicationId?: string | null;
+  companyId?: string | null;
+  studentId: number | null;
+  studentCode?: string | null;
+  name?: string | null;
+  companyName?: string | null;
+  major?: string | null;
+  year?: string | null;
+  result: string;
+  notes?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
 export interface SeniorExperience {
   id: string;
   seniorName: string;
   companyName: string;
   rating: number;
+  isAnonymous: boolean;
   reviewBody: string;
   avatar?: string;
   createdAt: string;
@@ -81,4 +139,12 @@ export interface SeniorExperience {
 export interface SystemSettings {
   maxApplicationLimit: number;
   internshipDurationDefault: number;
+}
+export interface Internship {
+  id: string;
+  title: string;
+  // ... existing fields
+  type: 'LOCAL' | 'GLOBAL'; 
+  published: boolean;
+  createdAt: string;
 }
