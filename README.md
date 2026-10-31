@@ -1,54 +1,42 @@
-# UIT Intern Portal - Frontend
+# UIT Intern Portal
 
-A modern frontend web application designed to streamline the internship process. This platform connects students seeking internships with companies offering positions, while providing administrators with the tools needed to manage the ecosystem.
+A frontend web application that streamlines the internship process. It connects students with companies offering positions and gives administrators the tools to manage the platform.
 
-## 🌟 Features
+**Live demo:** https://uit-intern-demo.vercel.app (runs on sample data from the `demo` branch)
 
-* **Role-Based Dashboards:** Dedicated interfaces and routing for Students, Companies, and Administrators.
-* **Student Hub:** Features include browsing internships, a multi-language resume builder (including Professional, Creative, Japanese, and Korean templates), and interview preparation tools.
-* **Company Portal:** Allows companies to post internship opportunities, manage applications, and receive notifications.
-* **Admin Controls:** Tools for managing student accounts, company profiles, and overall system settings.
-* **Localization (i18n):** Built-in multi-language support, currently featuring English (`en.json`) and Myanmar (`my.json`) translations.
-* **Modern UI:** Built with Tailwind CSS and pre-built UI components (like Radix/shadcn) for a sleek, responsive, and accessible user experience.
+## Features
 
-## 💻 Tech Stack
+- **Role-based dashboards:** separate interfaces and routes for students, companies, and administrators
+- **Student hub:** browse internships, build a resume from multiple templates (including Japanese and Korean), and prepare for interviews
+- **Company portal:** post internships, manage applications, and receive notifications
+- **Admin controls:** manage student accounts, company profiles, and system settings
+- **Localization:** English and Myanmar translations
 
-* **Framework:** [React](https://reactjs.org/) with [TypeScript](https://www.typescriptlang.org/)[cite: 2]
-* **Build Tool:** [Vite](https://vitejs.dev/)[cite: 2]
-* **Styling:** [Tailwind CSS](https://tailwindcss.com/) & PostCSS
-* **Backend Integration:** [Supabase](https://supabase.com/) (Client configured in `src/lib/supabase.ts`)
-* **Testing:** [Vitest](https://vitest.dev/)[cite: 2]
-* **Deployment Setup:** Configured for [Vercel](https://vercel.com/) (`vercel.json`)[cite: 2]
+## Tech stack
 
-## 🚀 Getting Started
+React, TypeScript, Vite, Tailwind CSS, Radix UI and shadcn/ui, Supabase, i18next, and Vitest.
 
-### Prerequisites
-Make sure you have Node.js and a package manager installed. The project includes a `pnpm-lock.yaml`, so `pnpm` is recommended[cite: 2].
+## Run locally
 
-### Installation
+This app needs a running backend API. Copy `.env.example` to `.env` and fill in your own values, then run:
 
-1. **Clone the repository:**
-   ```bash
-   git clone <your-repository-url>
-   cd UIt-Intern_frontend-main
+```bash
+pnpm install
+pnpm dev
+```
 
-📂 Folder Structure Highlights
-src/pages/: Contains the main route components grouped by role (admin, company, student)[cite: 2].
+## Project structure
 
-src/components/: Reusable UI components, layouts, and specialized feature components (e.g., resume, ui)[cite: 2].
+| Path | Contents |
+| --- | --- |
+| `src/pages/` | Route components grouped by role |
+| `src/components/` | Shared UI, layouts, and feature components |
+| `src/contexts/` | Global state, including the role context |
+| `src/locales/` | English and Myanmar translation files |
+| `src/lib/` | Utilities, API integrations, and the Supabase client |
 
-src/contexts/: React context providers (e.g., RoleContext.tsx) for global state management[cite: 2].
+## Scripts
 
-src/locales/: JSON files for internationalization (en.json, my.json)[cite: 2].
-
-src/lib/: Utility functions, API integrations, and Supabase client setup[cite: 2].
-
-🛠️ Scripts
-pnpm run dev: Starts the local Vite development server[cite: 2].
-
-pnpm run build: Compiles the TypeScript code and builds the production bundle[cite: 2].
-
-pnpm run test: Runs the Vitest test suite[cite: 2].
-
-
-Let me know if you would like me to explain any part of this setup in Burmese, or if you need to add anything specific to it!
+- `pnpm dev`: start the development server
+- `pnpm build`: build for production
+- `pnpm test`: run the Vitest suite
