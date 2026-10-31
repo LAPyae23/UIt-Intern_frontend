@@ -97,6 +97,24 @@ export default function Login() {
           <p className="text-sm text-center text-muted-foreground">{t('auth.signInSubtitle')}</p>
         </CardHeader>
         <CardContent>
+          {import.meta.env.VITE_DEMO_MODE === 'true' && (
+            <div className="mb-4 space-y-2 rounded-lg border p-3">
+              <p className="text-sm text-center text-muted-foreground">Try the demo, no account needed</p>
+              <div className="grid grid-cols-3 gap-2">
+                {(['student', 'company', 'admin'] as const).map((role) => (
+                  <Button
+                    key={role}
+                    type="button"
+                    variant="outline"
+                    className="capitalize"
+                    onClick={() => login(role, { id: `demo-${role}`, email: `${role}@demo.uit`, name: `Demo ${role}`, accessToken: 'demo-token' })}
+                  >
+                    {role}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('auth.emailLabel')}</label>

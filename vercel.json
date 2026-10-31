@@ -1,5 +1,11 @@
 {
+  "installCommand": "npm install --legacy-peer-deps",
+  "buildCommand": "npx vite build --mode demo",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
